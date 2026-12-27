@@ -1,0 +1,17 @@
+# crontab 示例：把脚本放到服务器上后，crontab -e 粘贴对应行
+# 路径按你的实际目录改；先手动跑一遍脚本确认无报错再挂 cron。
+
+# 每 10 分钟检查一次站点健康，日志追加到 health.log
+*/10 * * * * /usr/bin/python3 /home/you/scripts/healthcheck.py --log /home/you/health.log https://example.com https://example.org
+
+# 每天早上 9 点写一条保活心跳（把日期换成你上次登录面板/SSH 的日期，
+# 每次登录后更新这个日期）
+0 9 * * * /usr/bin/python3 /home/you/scripts/cron_reminder.py --log /home/you/heartbeat.log --last-login 2026-12-27 --keepalive-days 90
+
+# 每周一凌晨 3 点截断过大的日志，只保留最近 1000 行
+0 3 * * 1 tail -n 1000 /home/you/health.log > /tmp/health.tmp && mv /tmp/health.tmp /home/you/health.log
+
+# 注意：
+# - cron 环境变量很少，脚本里用绝对路径，不要依赖 ~ 和相对路径。
+# - 免费共享主机（如 serv00）面板里也有 Crontab 入口，格式相同。
+# - 脚本心跳不等于登录保活；该登面板/SSH 时还是要登。
